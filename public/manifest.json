@@ -1,0 +1,36 @@
+{
+  "short_name": "Hermes Life",
+  "name": "Hermes Life Tracker",
+  "description": "Умный оффлайн-трекер привычек, расписания и бытовых дел с ИИ-ассистентом Google Gemini",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "/hermes-life-tracker/",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "theme_color": "#0f172a",
+  "background_color": "#080c14",
+  "orientation": "portrait",
+  "categories": ["productivity", "lifestyle", "utilities"],
+  "lang": "ru",
+  "dir": "ltr"
+}
