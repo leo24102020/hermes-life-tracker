@@ -704,6 +704,114 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setChores(demoChores);
       localStorage.setItem('habitus_chores', JSON.stringify(demoChores));
     }
+
+    // --- Leonid's Tracker Custom Logic ---
+
+    // 1. Setup Leonid's specific Habits
+    if (!localStorage.getItem('habitus_leonid_habits_v1')) {
+      const currentHabits = savedHabits ? JSON.parse(savedHabits) : JSON.parse(localStorage.getItem('habitus_habits') || '[]');
+      const newHabits = [
+        { name: 'Витамин D3+K2 + Комплекс B', category: 'Здоровье', type: 'yesno', target: 1, unit: '' },
+        { name: 'Креатин', category: 'Здоровье', type: 'number', target: 5, unit: 'г' },
+        { name: 'Л-теанин (утро)', category: 'Здоровье', type: 'number', target: 200, unit: 'мг' },
+        { name: 'Магний бисглицинат', category: 'Здоровье', type: 'number', target: 400, unit: 'мг' },
+        { name: 'Глицин (ночь)', category: 'Здоровье', type: 'number', target: 10, unit: 'г' },
+        { name: 'Л-теанин (ночь)', category: 'Здоровье', type: 'number', target: 200, unit: 'мг' },
+        { name: 'Зарядка/мобилити', category: 'Тело', type: 'yesno', target: 1, unit: '' },
+      ];
+      const toAdd = newHabits.map(h => ({
+        id: `lh_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        ...h,
+        type: h.type as 'yesno' | 'number',
+        createdAt: getLocalDateString(),
+        archived: false,
+        logs: {},
+        updatedAt: new Date().toISOString()
+      }));
+      const updatedHabits = [...currentHabits, ...toAdd];
+      setHabits(updatedHabits);
+      localStorage.setItem('habitus_habits', JSON.stringify(updatedHabits));
+      localStorage.setItem('habitus_leonid_habits_v1', 'true');
+    }
+
+    // 2. Generate daily routine as Tasks
+    const todayStrRoutine = getLocalDateString();
+    if (!localStorage.getItem(`habitus_routine_${todayStrRoutine}`)) {
+      const currentTasks = savedTasks ? JSON.parse(savedTasks) : JSON.parse(localStorage.getItem('habitus_tasks') || '[]');
+      const today = new Date();
+      const day = today.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+      const newTasks: Task[] = [];
+
+      const addT = (title: string, timeSlot: string, priority: 'high' | 'medium' | 'low' = 'medium') => {
+        newTasks.push({
+          id: `rt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          title, completed: false, priority, dueDate: todayStrRoutine, timeSlot, updatedAt: new Date().toISOString()
+        });
+      };
+
+      if (day !== 0) {
+        addT('Подъём, вода, заправить кровать', '07:30', 'high');
+        addT('Зарядка/мобилити', '07:45', 'medium');
+        addT('Завтрак + D3+K2, B, Креатин, Теанин', '08:00', 'high');
+        addT('Сборы, дорога', '08:20', 'low');
+      } else {
+        addT('Спокойное утро, вода, зарядка, завтрак', '08:00', 'high');
+      }
+
+      if (day >= 1 && day <= 5) {
+        addT('Приёмная комиссия (фокус)', '10:00', 'high');
+        addT('Обед', '13:00', 'medium');
+        addT('Прогулка/свет', '13:30', 'low');
+      }
+
+      if (day === 1 || day === 3 || day === 5) {
+        addT('Блок учёбы 1', '13:45', 'high');
+        addT('Работа/оргдела', '15:15', 'medium');
+        addT('Блок учёбы 2', '16:00', 'high');
+        addT('Догрузка по комиссии', '17:00', 'low');
+        addT('Дорога домой, ужин', '18:00', 'medium');
+        addT('Бытовой блок: кухня, мусор', '19:00', 'medium');
+        addT('Блок учёбы 3 (повтор/статья)', '19:30', 'high');
+        addT('Онлайн (YouTube/Insta)', '20:30', 'low');
+        addT('Оффлайн: книга, дневник, план', '21:00', 'high');
+        addT('Душ, подготовка одежды', '21:30', 'medium');
+        addT('Растяжка/расслабление', '22:00', 'medium');
+        addT('Добавки: Магний, Глицин, Теанин', '22:30', 'high');
+        addT('Сон (без телефона)', '23:00', 'high');
+      } else if (day === 2 || day === 4) {
+        addT('Работа по комиссии', '13:45', 'medium');
+        addT('Блок учёбы (40 мин)', '15:30', 'high');
+        addT('Сборы, перекус', '16:10', 'low');
+        addT('Тренировка с детьми', '18:00', 'high');
+        addT('Дорога домой + ужин', '20:00', 'medium');
+        addT('Кухня, быстрый порядок', '21:00', 'low');
+        addT('Оффлайн-личное время', '21:20', 'high');
+        addT('Душ, добавки, сон', '22:00', 'high');
+      } else if (day === 6) {
+        addT('Приёмная комиссия', '10:00', 'high');
+        addT('Обед + свет/прогулка', '14:00', 'medium');
+        addT('Зал (для себя)', '15:00', 'high');
+        addT('Душ, восстановление', '16:30', 'low');
+        addT('Мощный блок учёбы (2x45 мин)', '17:00', 'high');
+        addT('Быт, личное время', '19:00', 'medium');
+        addT('Добавки, выключение, сон', '22:30', 'high');
+      } else if (day === 0) {
+        addT('Зал или активная прогулка', '10:00', 'high');
+        addT('Обед', '12:00', 'medium');
+        addT('Учебный блок (англ+философия)', '13:00', 'high');
+        addT('Статья (структура/правки)', '15:00', 'high');
+        addT('Свободное время', '17:00', 'low');
+        addT('Бытовые дела (уборка)', '19:00', 'medium');
+        addT('Оффлайн, душ, добавки, сон', '20:00', 'high');
+      }
+
+      if (newTasks.length > 0) {
+        const updatedTasks = [...currentTasks, ...newTasks];
+        setTasks(updatedTasks);
+        localStorage.setItem('habitus_tasks', JSON.stringify(updatedTasks));
+      }
+      localStorage.setItem(`habitus_routine_${todayStrRoutine}`, 'true');
+    }
   }, []);
 
   // Синхронизация данных с облаком Supabase
